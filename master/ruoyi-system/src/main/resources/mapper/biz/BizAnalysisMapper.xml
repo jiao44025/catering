@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizAnalysisMapper">
+
+    <select id="selectDishSalesRanking" resultType="map">
+        SELECT
+        d.dish_name as dishName,
+        IFNULL(SUM(od.quantity), 0) as totalSales,
+        IFNULL(SUM(od.total_price), 0) as totalRevenue
+        FROM biz_dish d
+        LEFT JOIN biz_order_detail od ON d.dish_id = od.dish_id
+        LEFT JOIN biz_order o ON od.order_id = o.order_id AND o.is_anomaly = 0
+        <where>
+            <if test="startDate != null and startDate != ''"> AND DATE(o.order_time) &gt;= #{startDate}</if>
+            <if test="endDate != null and endDate != ''"> AND DATE(o.order_time) &lt;= #{endDate}</if>
+        </where>
+        GROUP BY d.dish_id, d.dish_name
+        <if test="sortStr != null and sortStr != ''">
+            ORDER BY totalSales ${sortStr}
+        </if>
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectCustomerFlowPeak" resultType="map">
+        SELECT
+        meal_period as mealPeriod,
+        SUM(headcount) as totalHeadcount
+        FROM biz_customer_flow
+        WHERE is_anomaly = '0'
+        <if test="startDate != null and startDate != ''"> AND DATE(record_date) &gt;= #{startDate}</if>
+        <if test="endDate != null and endDate != ''"> AND DATE(record_date) &lt;= #{endDate}</if>
+        GROUP BY meal_period
+        ORDER BY totalHeadcount DESC
+    </select>
+
+    <select id="selectRevenueAndFlowTrend" resultType="map">
+        SELECT
+        t.recordDate as statDate,
+        MAX(IFNULL(o.dailyRevenue, 0)) as totalRevenue,
+        MAX(IFNULL(f.dailyFlow, 0)) as totalFlow,
+        CASE
+        WHEN MAX(IFNULL(f.dailyFlow, 0)) = 0 THEN 0
+        ELSE ROUND(MAX(IFNULL(o.dailyRevenue, 0)) / MAX(IFNULL(f.dailyFlow, 0)), 2)
+        END as perCapita
+        FROM (
+        SELECT DATE(order_time) as recordDate FROM biz_order WHERE is_anomaly = 0 AND order_time IS NOT NULL
+        UNION
+        SELECT DATE(record_date) as recordDate FROM biz_customer_flow WHERE is_anomaly = '0' AND record_date IS NOT NULL
+        ) t
+        LEFT JOIN (
+        SELECT DATE(order_time) as d_date, SUM(total_amount) as dailyRevenue
+        FROM biz_order WHERE is_anomaly = 0 GROUP BY DATE(order_time)
+        ) o ON t.recordDate = o.d_date
+        LEFT JOIN (
+        SELECT DATE(record_date) as d_date, SUM(headcount) as dailyFlow
+        FROM biz_customer_flow WHERE is_anomaly = '0' GROUP BY DATE(record_date)
+        ) f ON t.recordDate = f.d_date
+        <where>
+            <if test="startDate != null and startDate != ''"> AND t.recordDate &gt;= #{startDate}</if>
+            <if test="endDate != null and endDate != ''"> AND t.recordDate &lt;= #{endDate}</if>
+        </where>
+        GROUP BY t.recordDate
+        ORDER BY t.recordDate ASC
+    </select>
+
+</mapper>

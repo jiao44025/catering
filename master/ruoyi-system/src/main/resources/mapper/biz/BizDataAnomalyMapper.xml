@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizDataAnomalyMapper">
+    
+    <resultMap type="BizDataAnomaly" id="BizDataAnomalyResult">
+        <result property="anomalyId"    column="anomaly_id"    />
+        <result property="sourceType"    column="source_type"    />
+        <result property="sourceId"    column="source_id"    />
+        <result property="anomalyRule"    column="anomaly_rule"    />
+        <result property="anomalyDesc"    column="anomaly_desc"    />
+        <result property="status"    column="status"    />
+        <result property="handlerBy"    column="handler_by"    />
+        <result property="handleTime"    column="handle_time"    />
+        <result property="handleRemark"    column="handle_remark"    />
+    </resultMap>
+
+    <sql id="selectBizDataAnomalyVo">
+        select anomaly_id, source_type, source_id, anomaly_rule, anomaly_desc, status, handler_by, handle_time, handle_remark from biz_data_anomaly
+    </sql>
+
+    <select id="selectBizDataAnomalyList" parameterType="BizDataAnomaly" resultMap="BizDataAnomalyResult">
+        <include refid="selectBizDataAnomalyVo"/>
+        <where>  
+            <if test="sourceType != null  and sourceType != ''"> and source_type = #{sourceType}</if>
+            <if test="anomalyRule != null  and anomalyRule != ''"> and anomaly_rule = #{anomalyRule}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="handlerBy != null  and handlerBy != ''"> and handler_by = #{handlerBy}</if>
+            <if test="handleTime != null "> and handle_time = #{handleTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizDataAnomalyByAnomalyId" parameterType="Long" resultMap="BizDataAnomalyResult">
+        <include refid="selectBizDataAnomalyVo"/>
+        where anomaly_id = #{anomalyId}
+    </select>
+
+    <insert id="insertBizDataAnomaly" parameterType="BizDataAnomaly" useGeneratedKeys="true" keyProperty="anomalyId">
+        insert into biz_data_anomaly
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sourceType != null">source_type,</if>
+            <if test="sourceId != null">source_id,</if>
+            <if test="anomalyRule != null">anomaly_rule,</if>
+            <if test="anomalyDesc != null">anomaly_desc,</if>
+            <if test="status != null">status,</if>
+            <if test="handlerBy != null">handler_by,</if>
+            <if test="handleTime != null">handle_time,</if>
+            <if test="handleRemark != null">handle_remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sourceType != null">#{sourceType},</if>
+            <if test="sourceId != null">#{sourceId},</if>
+            <if test="anomalyRule != null">#{anomalyRule},</if>
+            <if test="anomalyDesc != null">#{anomalyDesc},</if>
+            <if test="status != null">#{status},</if>
+            <if test="handlerBy != null">#{handlerBy},</if>
+            <if test="handleTime != null">#{handleTime},</if>
+            <if test="handleRemark != null">#{handleRemark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizDataAnomaly" parameterType="BizDataAnomaly">
+        update biz_data_anomaly
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sourceType != null">source_type = #{sourceType},</if>
+            <if test="sourceId != null">source_id = #{sourceId},</if>
+            <if test="anomalyRule != null">anomaly_rule = #{anomalyRule},</if>
+            <if test="anomalyDesc != null">anomaly_desc = #{anomalyDesc},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="handlerBy != null">handler_by = #{handlerBy},</if>
+            <if test="handleTime != null">handle_time = #{handleTime},</if>
+            <if test="handleRemark != null">handle_remark = #{handleRemark},</if>
+        </trim>
+        where anomaly_id = #{anomalyId}
+    </update>
+
+    <delete id="deleteBizDataAnomalyByAnomalyId" parameterType="Long">
+        delete from biz_data_anomaly where anomaly_id = #{anomalyId}
+    </delete>
+
+    <delete id="deleteBizDataAnomalyByAnomalyIds" parameterType="String">
+        delete from biz_data_anomaly where anomaly_id in 
+        <foreach item="anomalyId" collection="array" open="(" separator="," close=")">
+            #{anomalyId}
+        </foreach>
+    </delete>
+</mapper>

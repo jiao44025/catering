@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizDishMapper">
+    
+    <resultMap type="BizDish" id="BizDishResult">
+        <result property="dishId"    column="dish_id"    />
+        <result property="dishName"    column="dish_name"    />
+        <result property="category"    column="category"    />
+        <result property="unitPrice"    column="unit_price"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectBizDishVo">
+        select dish_id, dish_name, category, unit_price, status, create_time from biz_dish
+    </sql>
+
+    <select id="selectBizDishList" parameterType="BizDish" resultMap="BizDishResult">
+        <include refid="selectBizDishVo"/>
+        <where>  
+            <if test="dishName != null  and dishName != ''"> and dish_name like concat('%', #{dishName}, '%')</if>
+            <if test="category != null  and category != ''"> and category = #{category}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizDishByDishId" parameterType="Long" resultMap="BizDishResult">
+        <include refid="selectBizDishVo"/>
+        where dish_id = #{dishId}
+    </select>
+
+    <insert id="insertBizDish" parameterType="BizDish" useGeneratedKeys="true" keyProperty="dishId">
+        insert into biz_dish
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="dishName != null and dishName != ''">dish_name,</if>
+            <if test="category != null">category,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="dishName != null and dishName != ''">#{dishName},</if>
+            <if test="category != null">#{category},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizDish" parameterType="BizDish">
+        update biz_dish
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="dishName != null and dishName != ''">dish_name = #{dishName},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where dish_id = #{dishId}
+    </update>
+
+    <delete id="deleteBizDishByDishId" parameterType="Long">
+        delete from biz_dish where dish_id = #{dishId}
+    </delete>
+
+    <delete id="deleteBizDishByDishIds" parameterType="String">
+        delete from biz_dish where dish_id in 
+        <foreach item="dishId" collection="array" open="(" separator="," close=")">
+            #{dishId}
+        </foreach>
+    </delete>
+</mapper>

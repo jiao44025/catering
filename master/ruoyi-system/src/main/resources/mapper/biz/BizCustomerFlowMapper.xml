@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizCustomerFlowMapper">
+    
+    <resultMap type="BizCustomerFlow" id="BizCustomerFlowResult">
+        <result property="flowId"    column="flow_id"    />
+        <result property="recordDate"    column="record_date"    />
+        <result property="mealPeriod"    column="meal_period"    />
+        <result property="headcount"    column="headcount"    />
+        <result property="arrivalTime"    column="arrival_time"    />
+        <result property="departureTime"    column="departure_time"    />
+        <result property="entryUser"    column="entry_user"    />
+        <result property="isAnomaly"    column="is_anomaly"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectBizCustomerFlowVo">
+        select flow_id, record_date, meal_period, headcount, arrival_time, departure_time, entry_user, is_anomaly, create_time from biz_customer_flow
+    </sql>
+
+    <select id="selectBizCustomerFlowList" parameterType="BizCustomerFlow" resultMap="BizCustomerFlowResult">
+        <include refid="selectBizCustomerFlowVo"/>
+        <where>  
+            <if test="params.beginRecordDate != null and params.beginRecordDate != '' and params.endRecordDate != null and params.endRecordDate != ''"> and record_date between #{params.beginRecordDate} and #{params.endRecordDate}</if>
+            <if test="mealPeriod != null  and mealPeriod != ''"> and meal_period = #{mealPeriod}</if>
+            <if test="arrivalTime != null "> and arrival_time = #{arrivalTime}</if>
+            <if test="departureTime != null "> and departure_time = #{departureTime}</if>
+            <if test="entryUser != null  and entryUser != ''"> and entry_user = #{entryUser}</if>
+            <if test="isAnomaly != null  and isAnomaly != ''"> and is_anomaly = #{isAnomaly}</if>
+        </where>
+    </select>
+    
+    <select id="selectBizCustomerFlowByFlowId" parameterType="Long" resultMap="BizCustomerFlowResult">
+        <include refid="selectBizCustomerFlowVo"/>
+        where flow_id = #{flowId}
+    </select>
+
+    <insert id="insertBizCustomerFlow" parameterType="BizCustomerFlow" useGeneratedKeys="true" keyProperty="flowId">
+        insert into biz_customer_flow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="recordDate != null">record_date,</if>
+            <if test="mealPeriod != null">meal_period,</if>
+            <if test="headcount != null">headcount,</if>
+            <if test="arrivalTime != null">arrival_time,</if>
+            <if test="departureTime != null">departure_time,</if>
+            <if test="entryUser != null">entry_user,</if>
+            <if test="isAnomaly != null">is_anomaly,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="recordDate != null">#{recordDate},</if>
+            <if test="mealPeriod != null">#{mealPeriod},</if>
+            <if test="headcount != null">#{headcount},</if>
+            <if test="arrivalTime != null">#{arrivalTime},</if>
+            <if test="departureTime != null">#{departureTime},</if>
+            <if test="entryUser != null">#{entryUser},</if>
+            <if test="isAnomaly != null">#{isAnomaly},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBizCustomerFlow" parameterType="BizCustomerFlow">
+        update biz_customer_flow
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="recordDate != null">record_date = #{recordDate},</if>
+            <if test="mealPeriod != null">meal_period = #{mealPeriod},</if>
+            <if test="headcount != null">headcount = #{headcount},</if>
+            <if test="arrivalTime != null">arrival_time = #{arrivalTime},</if>
+            <if test="departureTime != null">departure_time = #{departureTime},</if>
+            <if test="entryUser != null">entry_user = #{entryUser},</if>
+            <if test="isAnomaly != null">is_anomaly = #{isAnomaly},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where flow_id = #{flowId}
+    </update>
+
+    <delete id="deleteBizCustomerFlowByFlowId" parameterType="Long">
+        delete from biz_customer_flow where flow_id = #{flowId}
+    </delete>
+
+    <delete id="deleteBizCustomerFlowByFlowIds" parameterType="String">
+        delete from biz_customer_flow where flow_id in 
+        <foreach item="flowId" collection="array" open="(" separator="," close=")">
+            #{flowId}
+        </foreach>
+    </delete>
+</mapper>

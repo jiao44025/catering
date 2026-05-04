@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizOrderDetailMapper">
+
+    <resultMap type="BizOrderDetail" id="BizOrderDetailResult">
+        <result property="detailId"    column="detail_id"    />
+        <result property="orderId"     column="order_id"     />
+        <result property="dishId"      column="dish_id"      />
+        <result property="dishName"    column="dish_name"    />
+        <result property="quantity"    column="quantity"     />
+        <result property="actualPrice" column="actual_price" />
+        <result property="totalPrice"  column="total_price"  />
+    </resultMap>
+
+    <sql id="selectBizOrderDetailVo">
+        select detail_id, order_id, dish_id, dish_name, quantity, actual_price, total_price from biz_order_detail
+    </sql>
+
+    <select id="selectBizOrderDetailList" parameterType="BizOrderDetail" resultMap="BizOrderDetailResult">
+        <include refid="selectBizOrderDetailVo"/>
+        <where>
+            <if test="orderId != null"> and order_id = #{orderId}</if>
+        </where>
+    </select>
+
+    <insert id="insertBizOrderDetail" parameterType="BizOrderDetail" useGeneratedKeys="true" keyProperty="detailId">
+        insert into biz_order_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">order_id,</if>
+            <if test="dishId != null">dish_id,</if>
+            <if test="dishName != null">dish_name,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="actualPrice != null">actual_price,</if>
+            <if test="totalPrice != null">total_price,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderId != null">#{orderId},</if>
+            <if test="dishId != null">#{dishId},</if>
+            <if test="dishName != null">#{dishName},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="actualPrice != null">#{actualPrice},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+        </trim>
+    </insert>
+
+    <delete id="deleteBizOrderDetailByOrderId" parameterType="Long">
+        delete from biz_order_detail where order_id = #{orderId}
+    </delete>
+</mapper>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.biz.mapper.BizOrderMapper">
+
+    <resultMap type="BizOrder" id="BizOrderResult">
+        <result property="orderId" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="platform" column="platform"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="customerCount" column="customer_count"/>
+        <result property="orderTime" column="order_time"/>
+        <result property="dataSource" column="data_source"/>
+        <result property="isAnomaly" column="is_anomaly"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectBizOrderList" parameterType="BizOrder" resultMap="BizOrderResult">
+        select order_id, order_no, platform, total_amount, customer_count, order_time, data_source, is_anomaly,
+        create_time
+        from biz_order
+        <where>
+            <if test="platform != null and platform != ''">
+                and platform = #{platform}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                and order_no like concat('%', #{orderNo}, '%')
+            </if>
+            <if test="isAnomaly != null">
+                and is_anomaly = #{isAnomaly}
+            </if>
+            <if test="params.beginOrderTime != null and params.beginOrderTime != ''">
+                and order_time &gt;= #{params.beginOrderTime}
+            </if>
+            <if test="params.endOrderTime != null and params.endOrderTime != ''">
+                and order_time &lt;= #{params.endOrderTime}
+            </if>
+        </where>
+        order by order_time desc
+    </select>
+
+    <select id="selectBizOrderByOrderId" parameterType="Long" resultMap="BizOrderResult">
+        select *
+        from biz_order
+        where order_id = #{orderId}
+    </select>
+
+    <insert id="insertBizOrder" parameterType="BizOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into biz_order (order_no, platform, total_amount, customer_count, order_time, data_source, is_anomaly,
+                               create_time)
+        values (#{orderNo}, #{platform}, #{totalAmount}, #{customerCount}, #{orderTime}, #{dataSource}, #{isAnomaly},
+                sysdate())
+    </insert>
+
+    <update id="updateBizOrder" parameterType="BizOrder">
+        update biz_order
+        <set>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="platform != null">platform = #{platform},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="customerCount != null">customer_count = #{customerCount},</if>
+            <if test="orderTime != null">order_time = #{orderTime},</if>
+            <if test="dataSource != null">data_source = #{dataSource},</if>
+            <if test="isAnomaly != null">is_anomaly = #{isAnomaly},</if>
+        </set>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="deleteBizOrderByOrderId" parameterType="Long">
+        delete
+        from biz_order
+        where order_id = #{orderId}
+    </delete>
+
+    <delete id="deleteBizOrderByOrderIds" parameterType="Long">
+        delete from biz_order where order_id in
+        <foreach collection="array" item="orderId" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+
+    <select id="selectMainStatData" resultType="map">
+        SELECT (SELECT IFNULL(SUM(total_amount), 0) FROM biz_order WHERE is_anomaly = 0) as totalRevenue,
+               (SELECT COUNT(*) FROM biz_order WHERE DATE(IFNULL(order_time, '1970-01-01')) = CURDATE() AND is_anomaly = 0) as todayOrders, (
+        SELECT COUNT (*)
+        FROM biz_order
+        WHERE is_anomaly = 1) as anomalyCount
+            , (
+        SELECT IFNULL(SUM (customer_count), 0)
+        FROM biz_order
+        WHERE is_anomaly = 0) as totalCustomers
+    </select>
+
+    <select id="selectSevenDayRevenue" resultType="map">
+        SELECT DATE_FORMAT(order_time, '%m-%d') as day,
+               IFNULL(SUM(total_amount), 0) as amount
+        FROM biz_order
+        WHERE order_time >= DATE_SUB(CURDATE()
+            , INTERVAL 7 DAY)
+          AND is_anomaly = 0
+          AND order_time IS NOT NULL
+        GROUP BY day
+        ORDER BY day ASC
+    </select>
+
+    <select id="selectPlatformStat" resultType="map">
+        SELECT platform as name,
+               IFNULL(SUM(total_amount), 0) as value
+        FROM biz_order
+        WHERE is_anomaly = 0
+        GROUP BY platform
+    </select>
+
+    <select id="selectHotDishStat" resultType="map">
+        SELECT
+            dish_name as name,
+            SUM(quantity) as value
+        FROM
+            biz_order_detail
+        GROUP BY
+            dish_name
+        ORDER BY
+            value DESC
+            LIMIT 10
+    </select>
+
+</mapper>
